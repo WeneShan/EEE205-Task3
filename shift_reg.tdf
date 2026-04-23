@@ -1,0 +1,63 @@
+SUBDESIGN shift_reg
+(
+    clk             : INPUT;
+    ena             : INPUT;
+    clear           : INPUT;
+    dir             : INPUT;
+    led[7..0]       : OUTPUT;
+    position[2..0]  : OUTPUT;
+)
+
+VARIABLE
+    leds[7..0]  : DFF;
+    pos[2..0]   : DFF;
+
+BEGIN
+    leds[].clk = clk;
+    pos[].clk  = clk;
+
+    IF clear THEN
+        leds[].d = B"00000001";
+        pos[].d  = 0;
+    ELSIF ena THEN
+        IF dir THEN
+            % Right to left (high to low) %
+            leds[7].d = leds[0].q;
+            leds[6].d = leds[7].q;
+            leds[5].d = leds[6].q;
+            leds[4].d = leds[5].q;
+            leds[3].d = leds[4].q;
+            leds[2].d = leds[3].q;
+            leds[1].d = leds[2].q;
+            leds[0].d = leds[1].q;
+
+            IF (pos[].q == 0) THEN
+                pos[].d = 7;
+            ELSE
+                pos[].d = pos[].q - 1;
+            END IF;
+        ELSE
+            % Left to right (low to high) %
+            leds[0].d = leds[7].q;
+            leds[1].d = leds[0].q;
+            leds[2].d = leds[1].q;
+            leds[3].d = leds[2].q;
+            leds[4].d = leds[3].q;
+            leds[5].d = leds[4].q;
+            leds[6].d = leds[5].q;
+            leds[7].d = leds[6].q;
+
+            IF (pos[].q == 7) THEN
+                pos[].d = 0;
+            ELSE
+                pos[].d = pos[].q + 1;
+            END IF;
+        END IF;
+    ELSE
+        leds[].d = leds[].q;
+        pos[].d  = pos[].q;
+    END IF;
+
+    led[]      = leds[].q;
+    position[] = pos[].q;
+END;
